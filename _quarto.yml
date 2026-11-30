@@ -13,6 +13,7 @@ project:
 
 website:
   title: TrackingClimateImpacts.us
+  google-analytics: "G-1R1G2LLEMG"
   llms-txt: true
   site-url: https://climateindicators.us
   repo-url: https://github.com/climateindicators/climateindicators.us
