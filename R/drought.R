@@ -12,32 +12,22 @@ FIG1_KEYS <- c("annual", "nine_year")
 
 # EPA draws the nine-year average as the thicker line, so width carries the
 # distinction between the two series and colour only names them.
-FIG1_WIDTHS <- c(annual = 0.45, nine_year = 1.3)
+FIG1_STYLES <- list(annual    = list(symbol = "none", width = 1.2),
+                    nine_year = list(symbol = "none", width = 3.5))
 
-fig_1_plot <- function(d) {
+fig_1 <- function(d) {
   colours <- label_colours(d, "series", "series_label", FIG1_KEYS)
-  levels  <- label_order(d, "series", "series_label", FIG1_KEYS)
+  colours <- colours[label_order(d, "series", "series_label", FIG1_KEYS)]
+  keys    <- d$series[match(names(colours), d$series_label)]
 
-  span <- tapply(d$value, d$series, function(v) sprintf("%s to %s", fmt(min(v)), fmt(max(v))))
-  d$tooltip      <- sprintf("%s\n%d-%d\n%s", d$series_label, min(d$year), max(d$year), span[d$series])
-  d$series_label <- factor(d$series_label, levels = levels)
-
-  ggplot(d, aes(x = year, y = value)) +
-    # Zero is the 1931-1990 average, which is what makes a value wet or dry.
-    geom_hline(yintercept = 0, colour = CHART_GREY[["rule"]], linewidth = 0.4) +
-    geom_line_interactive(
-      aes(colour = series_label, linewidth = series,
-          data_id = series, tooltip = tooltip)
-    ) +
-    scale_colour_manual(values = colours) +
-    scale_linewidth_manual(values = FIG1_WIDTHS, guide = "none") +
-    scale_x_continuous(breaks = scales::breaks_width(20)) +
-    labs(x = NULL, y = "Palmer Drought Severity Index") +
-    theme_indicator() +
-    legend_top()
+  echarts_legend_chart(
+    tidyr::pivot_wider(d, id_cols = year, names_from = series_label, values_from = value),
+    colours, y_title = "Palmer Drought Severity Index",
+    value_format = "v.toFixed(2)",
+    x_min = 1890, x_max = max(d$year),
+    styles = stats::setNames(FIG1_STYLES[keys], names(colours))
+  )
 }
-
-fig_1 <- function(d) girafe_indicator(fig_1_plot(d))
 
 fig_1_table <- function(d) {
   w <- tidyr::pivot_wider(
@@ -51,22 +41,16 @@ fig_1_table <- function(d) {
 
 # ---- Figure 2: five-year SPEI ------------------------------------------------
 
-fig_2_plot <- function(d) {
-  d$tooltip <- sprintf("Five-year SPEI\n%d-%d\n%s to %s",
-                       min(d$year), max(d$year), fmt(min(d$value)), fmt(max(d$value)))
-
-  ggplot(d, aes(x = year, y = value)) +
-    geom_hline(yintercept = 0, colour = CHART_GREY[["rule"]], linewidth = 0.4) +
-    geom_line_interactive(
-      aes(data_id = "spei", tooltip = tooltip),
-      colour = INDICATOR_PALETTE[["base"]], linewidth = 1.1
-    ) +
-    scale_x_continuous(breaks = scales::breaks_width(20)) +
-    labs(x = NULL, y = "Five-year SPEI") +
-    theme_indicator()
+fig_2 <- function(d) {
+  echarts_legend_chart(
+    data.frame(year = d$year, `Five-year SPEI` = d$value, check.names = FALSE),
+    c(`Five-year SPEI` = INDICATOR_PALETTE[["base"]]),
+    y_title = "Five-year SPEI",
+    value_format = "v.toFixed(2)",
+    x_min = 1900, x_max = max(d$year),
+    styles = list(`Five-year SPEI` = list(symbol = "none", width = 2.5))
+  )
 }
-
-fig_2 <- function(d) girafe_indicator(fig_2_plot(d))
 
 fig_2_table <- function(d) {
   data.frame(
@@ -149,35 +133,22 @@ fig_4_colours <- function() {
   )
 }
 
-fig_4_plot <- function(d) {
-  labels <- stats::setNames(d$category_label[match(FIG4_KEYS, d$category)], FIG4_KEYS)
+fig_4 <- function(d) {
+  labels  <- d$category_label[match(FIG4_KEYS, d$category)]
+  colours <- stats::setNames(unname(fig_4_colours()), labels)
 
-  peak <- tapply(seq_len(nrow(d)), d$category, function(i) i[which.max(d$value[i])])
-  d$tooltip <- sprintf("%s\npeaked at %s%% of U.S. land on %s",
-                       labels[d$category],
-                       fmt(d$value[peak[d$category]]),
-                       format(d$date[peak[d$category]], "%Y-%m-%d"))
-
-  d$category <- factor(d$category, levels = FIG4_KEYS)
-
-  ggplot(d, aes(x = date, y = value, fill = category)) +
-    geom_area_interactive(
-      aes(data_id = category, tooltip = tooltip),
-      position = position_stack(reverse = TRUE), linewidth = 0
-    ) +
-    scale_fill_manual(values = fig_4_colours(), labels = labels) +
-    scale_x_date(breaks = seq(as.Date("2000-01-01"), max(d$date), by = "4 years"),
-                 date_labels = "%Y", expand = expansion(mult = 0.01)) +
-    scale_y_continuous(labels = scales::label_percent(scale = 1),
-                       expand = expansion(mult = c(0, 0.05))) +
-    # Five class names do not fit on one row at the width the page renders at.
-    guides(fill = guide_legend(nrow = 2)) +
-    labs(x = NULL, y = "Percent of U.S. land area") +
-    theme_indicator() +
-    legend_top()
+  # D0 is first, so it sits at the bottom of the stack.
+  echarts_legend_chart(
+    tidyr::pivot_wider(d[order(d$date), ], id_cols = date,
+                       names_from = category_label, values_from = value),
+    colours, y_title = "Percent of U.S. land area",
+    value_format = "v.toFixed(2) + '%'",
+    x = "date", x_type = "time", x_min = min(d$date), x_max = max(d$date), y_min = 0,
+    styles = stats::setNames(
+      rep(list(list(symbol = "none", width = 0, stacked_area = TRUE)), length(labels)), labels
+    )
+  )
 }
-
-fig_4 <- function(d) girafe_indicator(fig_4_plot(d), height = 4.6)
 
 fig_4_table <- function(d) {
   w <- tidyr::pivot_wider(

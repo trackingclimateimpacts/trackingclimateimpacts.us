@@ -18,6 +18,8 @@ change  <- read_indicator(REPO, "drought_spei_change.csv")
 monitor <- read_indicator(REPO, "drought_monitor_area.csv")
 ```
 
+{{< include /chunks/echarts-tabs.qmd >}}
+
 ## Figures
 
 ::::: {.panel-tabset}

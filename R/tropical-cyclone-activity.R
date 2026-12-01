@@ -43,21 +43,24 @@ fig_1_table <- function(d) {
 # Indicator).
 ACE_MEDIAN_BASELINE <- 100
 
-fig_2_plot <- function(d) {
-  ggplot(d, aes(x = year, y = value)) +
-    geom_hline(yintercept = ACE_MEDIAN_BASELINE, colour = CHART_GREY[["rule"]], linetype = "dashed") +
-    geom_line_interactive(linewidth = 0.9, colour = INDICATOR_PALETTE[["focus"]]) +
-    geom_point_interactive(
-      aes(tooltip = sprintf("%d\n%.0f%% of 1951–2020 median", year, value)),
-      size = 1.6, colour = INDICATOR_PALETTE[["focus"]]
-    ) +
-    scale_x_continuous(breaks = seq(1950, 2020, 10)) +
-    scale_y_continuous(expand = expansion(mult = c(0.04, 0.06))) +
-    labs(x = NULL, y = "ACE Index (% of 1951–2020 median)") +
-    theme_indicator()
-}
+FIG2_LABELS <- c(ace = "ACE Index", median = "1951-2020 median")
 
-fig_2 <- function(d) girafe_indicator(fig_2_plot(d))
+# The median is drawn as its own dashed series so it appears in the legend and
+# the hover box alongside each year's value.
+fig_2 <- function(d) {
+  wide <- stats::setNames(
+    data.frame(d$year, d$value, ACE_MEDIAN_BASELINE),
+    c("year", unname(FIG2_LABELS))
+  )
+  echarts_legend_chart(
+    wide,
+    stats::setNames(c(INDICATOR_PALETTE[["focus"]], CHART_GREY[["rule"]]), unname(FIG2_LABELS)),
+    y_title = "ACE Index (% of 1951-2020 median)",
+    value_format = "Math.round(v) + '%'",
+    x_min = 1950, x_max = max(d$year), x_interval = 10,
+    styles = stats::setNames(list(NULL, list(symbol = "none", type = "dashed")), unname(FIG2_LABELS))
+  )
+}
 
 fig_2_table <- function(d) {
   data.frame(
@@ -80,27 +83,25 @@ FIG3_PANEL_LABELS <- c(
   pdi = "Smoothed Power Dissipation Index"
 )
 
-fig_3_plot <- function(d) {
-  d$panel <- factor(FIG3_PANEL_LABELS[d$series], levels = unname(FIG3_PANEL_LABELS))
+fig_3 <- function(d) {
   d$series_label <- unname(FIG3_PANEL_LABELS[d$series])
+  colours <- label_colours(d, "series", "series_label", FIG3_KEYS)
 
-  ggplot(d, aes(x = year, y = value, colour = series_label, group = series)) +
-    geom_line_interactive(
-      aes(
-        data_id = series,
-        tooltip = sprintf("%d\n%.2f %s (5-yr smoothed)", year, value, unit)
-      ),
-      linewidth = 0.9
-    ) +
-    facet_wrap(~panel, ncol = 1, scales = "free_y") +
-    scale_colour_manual(values = label_colours(d, "series", "series_label", FIG3_KEYS), guide = "none") +
-    scale_x_continuous(breaks = seq(1950, 2020, 10)) +
-    labs(x = NULL, y = NULL) +
-    theme_indicator() +
-    theme(panel.spacing = unit(1, "lines"))
+  series <- lapply(seq_along(FIG3_KEYS), function(i) {
+    rows <- d[d$series == FIG3_KEYS[i], ]
+    rows <- rows[order(rows$year), ]
+    list(
+      name = names(colours)[i], x = rows$year, y = rows$value, panel = i,
+      colour = colours[[i]], digits = 2,
+      suffix = if (FIG3_KEYS[i] == "sst") paste0(intToUtf8(0x00B0), "F") else ""
+    )
+  })
+
+  # The legend carries the full names; the full sea surface title is taller
+  # than its panel and runs into the one below.
+  echarts_panel_chart(series, c(paste0("Sea surface temp. (", intToUtf8(0x00B0), "F)"),
+                                "Power Dissipation Index"))
 }
-
-fig_3 <- function(d) girafe_indicator(fig_3_plot(d), height = 5.2)
 
 fig_3_table <- function(d) {
   w <- tidyr::pivot_wider(

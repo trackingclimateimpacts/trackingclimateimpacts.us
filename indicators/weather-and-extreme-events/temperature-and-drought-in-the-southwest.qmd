@@ -17,6 +17,8 @@ monitor <- read_indicator(REPO, "southwest_drought_monitor_area.csv")
 palmer  <- read_indicator(REPO, "southwest_palmer_index.csv")
 ```
 
+{{< include /chunks/echarts-tabs.qmd >}}
+
 This feature provides a closer look at trends in temperature and drought in the southwestern United States.
 
 ## Figures

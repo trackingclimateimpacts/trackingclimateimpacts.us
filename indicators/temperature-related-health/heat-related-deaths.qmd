@@ -18,6 +18,8 @@ cvd     <- read_indicator(REPO, "heat_deaths_summer_cvd.csv")
 chicago <- read_indicator(REPO, "chicago_1995_heat_wave.csv")
 ```
 
+{{< include /chunks/echarts-tabs.qmd >}}
+
 ## Figures
 
 ::::: {.panel-tabset}

@@ -21,6 +21,8 @@ records   <- read_indicator(REPO, "high_and_low_temperatures_record_highs_lows.c
 
 This indicator describes trends in unusually hot and cold temperatures across the United States.
 
+{{< include /chunks/echarts-tabs.qmd >}}
+
 ## Figures
 
 ::::: {.panel-tabset}

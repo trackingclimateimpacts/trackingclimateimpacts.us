@@ -91,54 +91,37 @@ EXAMPLE_PANEL_LABELS <- c(
   "degrees Fahrenheit" = paste0("Daily high temperature (", intToUtf8(0x00B0), "F)")
 )
 
-fig_example_plot <- function(d) {
-  d$panel <- factor(EXAMPLE_PANEL_LABELS[d$unit], levels = unname(EXAMPLE_PANEL_LABELS))
+# Deaths and temperature are different units, so they sit in two panels that
+# share one hover line.
+fig_example <- function(d) {
   # The 1990-2000 average is the baseline 1995 departs from; temperature is a
   # different measure, not a peer series.
-  order <- c("deaths_avg_1990_2000", "deaths_1995", "high_temp_f")
-  d$measure_key <- factor(d$measure_key, levels = order)
+  order   <- c("deaths_avg_1990_2000", "deaths_1995", "high_temp_f")
+  colours <- label_colours(d, "measure_key", "measure_label", order)
 
   # Shade the acute event: the contiguous run of days where 1995 deaths ran at
   # least 50 above the 1990-2000 average for that date. Derived from the data,
   # not copied from any published date range.
   wide <- tidyr::pivot_wider(d, id_cols = date, names_from = measure_key, values_from = value)
   excess_days <- wide$date[(wide$deaths_1995 - wide$deaths_avg_1990_2000) >= 50]
-  highlight <- data.frame(xmin = min(excess_days), xmax = max(excess_days))
 
-  # group is explicit because the tooltip string below is unique per row; left
-  # implicit, ggplot infers grouping from every discrete aesthetic in a layer,
-  # including tooltip, which would put each point in its own group of one and
-  # silently break every line into isolated dots.
-  ggplot(d, aes(x = date, y = value, colour = measure_label, group = measure_key)) +
-    geom_rect(
-      data = highlight, inherit.aes = FALSE,
-      aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
-      fill = INDICATOR_PALETTE[["base"]], alpha = 0.08
-    ) +
-    geom_line_interactive(
-      aes(
-        data_id = measure_key, linetype = measure_key,
-        tooltip = sprintf("%s\n%s: %.1f", format(date, "%B %d, %Y"), measure_label, value)
-      ),
-      linewidth = 0.8
-    ) +
-    facet_wrap(~panel, ncol = 1, scales = "free_y") +
-    scale_colour_manual(
-      values = label_colours(d, "measure_key", "measure_label", order),
-      breaks = label_order(d, "measure_key", "measure_label", order[1:2])
-    ) +
-    scale_linetype_manual(
-      values = stats::setNames(c("solid", "solid", "22"), order),
-      guide = "none"
-    ) +
-    scale_x_date(date_labels = "%b %d", date_breaks = "2 weeks") +
-    labs(x = NULL, y = NULL) +
-    theme_indicator() +
-    legend_top() +
-    theme(panel.spacing = unit(1, "lines"))
+  series <- lapply(seq_along(order), function(i) {
+    rows <- d[d$measure_key == order[i], ]
+    rows <- rows[order(rows$date), ]
+    temp <- order[i] == "high_temp_f"
+    list(
+      name = names(colours)[i], x = rows$date, y = rows$value,
+      panel = if (temp) 2 else 1, colour = colours[[i]], dashed = temp,
+      digits = if (order[i] == "deaths_1995") 0 else 1,
+      suffix = if (temp) paste0(intToUtf8(0x00B0), "F") else ""
+    )
+  })
+
+  echarts_panel_chart(
+    series, unname(EXAMPLE_PANEL_LABELS[c("deaths", "degrees Fahrenheit")]),
+    x_type = "time", band = range(excess_days)
+  )
 }
-
-fig_example <- function(d) girafe_indicator(fig_example_plot(d), height = 5.2)
 
 fig_example_table <- function(d) {
   tidyr::pivot_wider(d, id_cols = date, names_from = measure_label, values_from = value)

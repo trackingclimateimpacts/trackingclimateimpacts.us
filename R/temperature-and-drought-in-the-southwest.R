@@ -72,35 +72,22 @@ fig_2_colours <- function() {
   )
 }
 
-fig_2_plot <- function(d) {
-  labels <- stats::setNames(d$category_label[match(FIG2_KEYS, d$category)], FIG2_KEYS)
+fig_2 <- function(d) {
+  labels  <- d$category_label[match(FIG2_KEYS, d$category)]
+  colours <- stats::setNames(unname(fig_2_colours()), labels)
 
-  peak <- tapply(seq_len(nrow(d)), d$category, function(i) i[which.max(d$value[i])])
-  d$tooltip <- sprintf("%s\npeaked at %s%% of Southwest land on %s",
-                       labels[d$category],
-                       fmt(d$value[peak[d$category]]),
-                       format(d$date[peak[d$category]], "%Y-%m-%d"))
-
-  d$category <- factor(d$category, levels = FIG2_KEYS)
-
-  ggplot(d, aes(x = date, y = value, fill = category)) +
-    geom_area_interactive(
-      aes(data_id = category, tooltip = tooltip),
-      position = position_stack(reverse = TRUE), linewidth = 0
-    ) +
-    scale_fill_manual(values = fig_2_colours(), labels = labels) +
-    scale_x_date(breaks = seq(as.Date("2000-01-01"), max(d$date), by = "4 years"),
-                 date_labels = "%Y", expand = expansion(mult = 0.01)) +
-    scale_y_continuous(labels = scales::label_percent(scale = 1),
-                       expand = expansion(mult = c(0, 0.05))) +
-    # Five class names do not fit on one row at the width the page renders at.
-    guides(fill = guide_legend(nrow = 2)) +
-    labs(x = NULL, y = "Percent of land area") +
-    theme_indicator() +
-    legend_top()
+  # D0 is first, so it sits at the bottom of the stack.
+  echarts_legend_chart(
+    tidyr::pivot_wider(d[order(d$date), ], id_cols = date,
+                       names_from = category_label, values_from = value),
+    colours, y_title = "Percent of land area",
+    value_format = "v.toFixed(2) + '%'",
+    x = "date", x_type = "time", x_min = min(d$date), x_max = max(d$date), y_min = 0,
+    styles = stats::setNames(
+      rep(list(list(symbol = "none", width = 0, stacked_area = TRUE)), length(labels)), labels
+    )
+  )
 }
-
-fig_2 <- function(d) girafe_indicator(fig_2_plot(d), height = 4.6)
 
 fig_2_table <- function(d) {
   w <- tidyr::pivot_wider(

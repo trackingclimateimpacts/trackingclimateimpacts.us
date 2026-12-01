@@ -16,24 +16,27 @@ AREA_ROLE_KEYS <- c("high", "low")
 area_role     <- function(series) ifelse(grepl("low", series, ignore.case = TRUE), "low", "high")
 area_smoothed <- function(series) grepl("smoothed|9-pt", series, ignore.case = TRUE)
 
-area_plot <- function(d, y_lab) {
-  d$role      <- factor(area_role(d$series), levels = AREA_ROLE_KEYS, labels = c("Highs", "Lows"))
-  d$smoothing <- ifelse(area_smoothed(d$series), "smoothed", "raw")
-  d$tooltip   <- sprintf("%s\n%d\n%s: %s", d$series, d$year, y_lab, scales::percent(d$value, accuracy = 0.1))
+area_chart <- function(d, y_title) {
+  # Four overlapping lines across 115 years are too dense to hover one point
+  # at a time, so this is the echarts chart: hovering a year lists all four
+  # values, and the legend hides lines.
+  d$value <- d$value * 100
+  labels  <- unique(d$series)
+  labels  <- labels[order(match(area_role(labels), AREA_ROLE_KEYS), area_smoothed(labels))]
 
-  colours <- stats::setNames(unname(series_colours(AREA_ROLE_KEYS)), c("Highs", "Lows"))
+  role_colours <- series_colours(AREA_ROLE_KEYS)
+  colours <- stats::setNames(unname(role_colours[area_role(labels)]), labels)
+  # EPA draws the nine-year average thick and the annual values thin.
+  styles <- stats::setNames(lapply(area_smoothed(labels), function(s) {
+    if (s) list(symbol = "none", width = 3.5) else list(symbol = "none", width = 1.2)
+  }), labels)
 
-  ggplot(d, aes(x = year, y = value, colour = role, linewidth = smoothing, group = series)) +
-    geom_line_interactive(aes(data_id = series, tooltip = tooltip)) +
-    scale_colour_manual(values = colours) +
-    # Width is what actually carries "raw vs. nine-year average" (EPA draws
-    # the smoothed line thick and the annual line thin); a linewidth legend
-    # would just repeat what the caption text already says.
-    scale_linewidth_manual(values = c(raw = 0.45, smoothed = 1.3), guide = "none") +
-    scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
-    labs(x = NULL, y = y_lab) +
-    theme_indicator() +
-    legend_top()
+  echarts_legend_chart(
+    tidyr::pivot_wider(d, id_cols = year, names_from = series, values_from = value),
+    colours, y_title = y_title,
+    value_format = "v.toFixed(1) + '%'",
+    x_min = 1910, x_max = max(d$year), y_min = 0, styles = styles
+  )
 }
 
 area_table <- function(d) {
@@ -44,12 +47,10 @@ area_table <- function(d) {
   out
 }
 
-fig_1_plot  <- function(d) area_plot(d, "Land area with unusually hot summer temperatures")
-fig_1       <- function(d) girafe_indicator(fig_1_plot(d))
+fig_1       <- function(d) area_chart(d, "Land area with unusually hot summers (%)")
 fig_1_table <- area_table
 
-fig_2_plot  <- function(d) area_plot(d, "Land area with unusually cold winter temperatures")
-fig_2       <- function(d) girafe_indicator(fig_2_plot(d))
+fig_2       <- function(d) area_chart(d, "Land area with unusually cold winters (%)")
 fig_2_table <- area_table
 
 # ---- Figures 3 and 4: change in unusually hot/cold days, by station --------
