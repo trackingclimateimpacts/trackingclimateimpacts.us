@@ -7,3 +7,4 @@ site_libs
 **/*.quarto_ipynb
 .github/depends.Rds
 .github/R-version
+tasks/
