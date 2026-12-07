@@ -864,6 +864,65 @@ body:has(.home-footer) main.content { margin-bottom: 0; }
   }
 }
 
+/* ---- Cite page. Reuses the About page bands and the footer. */
+.cite-section {
+  ul { margin: 0; padding-left: 1.25em; }
+  li { font-size: sc(20px); line-height: 1.6; }
+}
+
+.cite-list { max-width: sc(1316px); }
+
+.cite-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 1.25rem;
+  padding: 1rem 0;
+  border-top: 1px solid $rule;
+
+  &:last-child { border-bottom: 1px solid $rule; }
+}
+
+.cite-label {
+  font-family: $font-inter;
+  font-weight: 700;
+  font-size: 15px;
+  padding-top: 0.15rem;
+}
+
+.cite-text {
+  font-size: sc(20px);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.cite-bibtex {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: $panel;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.cite-copy {
+  font-family: $font-inter;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0.35rem 0.9rem;
+  min-width: 5.5rem;
+  background: $home-sand;
+  color: #000;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover { background: $orange; }
+  &:focus-visible { outline: 2px solid $accent; outline-offset: 2px; }
+  &.is-copied { background: $green; color: #fff; }
+}
+
 /* ---- Where We're Heading, from the Figma frame. Reuses .home-band and the footer. */
 .where-intro {
   background: $where-gold;
@@ -952,6 +1011,9 @@ body:has(.home-footer) main.content { margin-bottom: 0; }
   .about-collab .about-collab-text { padding: 2rem 1.5rem; }
   .about-intro h2, .about-collab h2, .about-section h2, .about-find h2 { font-size: 2rem; }
   .about-intro p, .about-collab p, .about-section p, .about-find p { font-size: 1rem; }
+  .cite-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.5rem; }
+  .cite-row .cite-text { grid-column: 1 / -1; grid-row: 2; font-size: 1rem; }
+  .cite-section li { font-size: 1rem; }
   .where-intro h2, .where-section h2, .where-users h2, .where-next h2 { font-size: 2rem; }
   .where-intro p, .where-section p, .where-users p, .where-next p, .where-next li { font-size: 1rem; }
 }

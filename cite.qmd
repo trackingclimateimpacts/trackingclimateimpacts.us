@@ -1,0 +1,133 @@
+---
+title: ""
+pagetitle: "Cite"
+description: "How to cite Tracking Climate Impacts, with copy-ready citations in several styles, and the project's founding contributors."
+page-layout: full
+toc: false
+anchor-sections: false
+---
+
+::: {.home-band .about-intro}
+## Cite This Resource
+
+If you use Tracking Climate Impacts or its data in your research, teaching, or reporting, please cite the GW Climate and Health Institute as the author. Pick a style below and use its Copy button. The access date is filled in with today's date.
+:::
+
+::: {.home-band .about-section .cite-section .ruled}
+## Suggested Citation
+
+```{=html}
+<div class="cite-list">
+  <div class="cite-row">
+    <div class="cite-label">Harvard</div>
+    <div class="cite-text">GW Climate and Health Institute (2026) <i>Tracking Climate Impacts</i>. Available at: https://trackingclimateimpacts.us/ (Accessed: <span class="cite-date" data-format="dmy">[date accessed]</span>).</div>
+    <button type="button" class="cite-copy">Copy</button>
+  </div>
+  <div class="cite-row">
+    <div class="cite-label">APA</div>
+    <div class="cite-text">GW Climate and Health Institute. (2026). <i>Tracking Climate Impacts</i>. Retrieved <span class="cite-date" data-format="mdy">[date accessed]</span>, from https://trackingclimateimpacts.us/</div>
+    <button type="button" class="cite-copy">Copy</button>
+  </div>
+  <div class="cite-row">
+    <div class="cite-label">MLA</div>
+    <div class="cite-text"><i>Tracking Climate Impacts</i>. GW Climate and Health Institute, 2026, trackingclimateimpacts.us. Accessed <span class="cite-date" data-format="mla">[date accessed]</span>.</div>
+    <button type="button" class="cite-copy">Copy</button>
+  </div>
+  <div class="cite-row">
+    <div class="cite-label">Chicago</div>
+    <div class="cite-text">GW Climate and Health Institute. 2026. Tracking Climate Impacts. Accessed <span class="cite-date" data-format="mdy">[date accessed]</span>. https://trackingclimateimpacts.us/.</div>
+    <button type="button" class="cite-copy">Copy</button>
+  </div>
+  <div class="cite-row">
+    <div class="cite-label">BibTeX</div>
+<pre class="cite-text cite-bibtex">@misc{gwchi2026trackingclimateimpacts,
+  author = {{GW Climate and Health Institute}},
+  title  = {{Tracking Climate Impacts}},
+  year   = {2026},
+  url    = {https://trackingclimateimpacts.us/},
+  note   = {Accessed: <span class="cite-date" data-format="iso">[date accessed]</span>}
+}</pre>
+    <button type="button" class="cite-copy">Copy</button>
+  </div>
+</div>
+```
+:::
+
+::: {.home-band .about-section .cite-section}
+## Founding Contributors
+
+Tracking Climate Impacts was built by a team of researchers, former EPA staff, and students. We thank its founding contributors:
+
+- Susan Anenberg
+- Rona Birnbaum
+- John Paul Helveston
+- Alyssa Korpornai
+- Marcus Sarofim
+- Sharon Hartzell
+- Ezra Bramblett-Williams
+- Cohen Panneri
+
+:::
+
+```{=html}
+<script>
+  // Fill each access date in its style's own format, then wire the Copy
+  // buttons. Citations copy as rich text too, so italics survive a paste
+  // into Word; BibTeX copies as plain text only.
+  (function () {
+    const now = new Date();
+    const mlaMonths = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July",
+                       "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
+    const pad = n => String(n).padStart(2, "0");
+    const formats = {
+      dmy: now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
+      mdy: now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
+      mla: `${now.getDate()} ${mlaMonths[now.getMonth()]} ${now.getFullYear()}`,
+      iso: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+    };
+    document.querySelectorAll(".cite-date").forEach(el => {
+      el.textContent = formats[el.dataset.format];
+    });
+
+    function copy(html, text) {
+      if (navigator.clipboard && window.ClipboardItem && html) {
+        return navigator.clipboard.write([new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([text], { type: "text/plain" })
+        })]).catch(() => navigator.clipboard.writeText(text));
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      // Older browsers, and pages served over plain http
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+      return Promise.resolve();
+    }
+
+    document.querySelectorAll(".cite-row").forEach(row => {
+      const text = row.querySelector(".cite-text");
+      const button = row.querySelector(".cite-copy");
+      const isBibtex = text.classList.contains("cite-bibtex");
+      button.addEventListener("click", () => {
+        copy(isBibtex ? null : text.innerHTML, text.textContent.trim()).then(() => {
+          button.textContent = "Copied";
+          button.classList.add("is-copied");
+          setTimeout(() => {
+            button.textContent = "Copy";
+            button.classList.remove("is-copied");
+          }, 1600);
+        });
+      });
+    });
+  })();
+</script>
+```
+
+{{< include /chunks/footer.qmd >}}

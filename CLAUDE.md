@@ -105,6 +105,7 @@ so remote reads fail without it.
 _quarto.yml              site config: navbar, sidebar, theme, execute defaults
 index.qmd                home page
 about.qmd                about page
+cite.qmd                 citation styles with copy buttons, founding contributors
 indicators.qmd           listing grid, fed by each indicator's front matter
 404.qmd
 chunks/                  reusable includes (coming-soon, description)

@@ -16,6 +16,7 @@ Washington, DC 20052
 
 - [About](/about.qmd)
 - [Where We’re Heading](/where-were-heading.qmd)
+- [Cite](/cite.qmd)
 :::
 
 ::: {.home-footer-col}
