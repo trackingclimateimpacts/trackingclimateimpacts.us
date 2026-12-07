@@ -140,6 +140,7 @@ Washington, DC 20052
 
 - [About](about.llms.md)
 - [Where We’re Heading](where-were-heading.llms.md)
+- [Cite](cite.llms.md)
 
 ### Emissions & Climate Resources
 
